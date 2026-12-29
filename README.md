@@ -18,7 +18,7 @@ Dalamud-Plugin für FFXIV: zeigt, wann (und soweit bekannt wo) du jemanden als F
 ## Installieren
 Im Spiel `/xlsettings` → Experimental → Custom Plugin Repositories, diese URL hinzufügen und speichern:
 
-    https://github.com/DEINNAME/FreundesLog/releases/latest/download/repo.json
+    https://github.com/Alpacamutti/FreundesLog/releases/latest/download/repo.json
 
 Dann `/xlplugins` öffnen und **FreundesLog** installieren.
 
