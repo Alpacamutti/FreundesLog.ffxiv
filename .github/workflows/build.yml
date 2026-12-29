@@ -1,0 +1,41 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DALAMUD_HOME: ${{ github.workspace }}/dalamud
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Dalamud laden
+        run: |
+          curl -fsSL https://goatcorp.github.io/dalamud-distrib/latest.zip -o d.zip
+          unzip -q d.zip -d "$DALAMUD_HOME"
+      - name: Bauen
+        run: dotnet build FreundesLog/FreundesLog.csproj -c Release
+      - name: Paket einsammeln
+        run: |
+          mkdir out
+          cp "$(find FreundesLog/bin -name latest.zip | head -n1)" out/latest.zip
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.zip"
+          unzip -p out/latest.zip FreundesLog.json | sed '1s/^\xEF\xBB\xBF//' | jq --arg u "$URL" --arg t "$(date +%s)" \
+            '[. + {DownloadLinkInstall:$u, DownloadLinkUpdate:$u, DownloadLinkTesting:$u, LastUpdate:$t}]' > out/repo.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FreundesLog
+          path: out/
+      - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/latest.zip out/repo.json --generate-notes
